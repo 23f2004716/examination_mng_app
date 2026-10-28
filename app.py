@@ -1,10 +1,19 @@
 from flask import Flask
 from config.config import config as Config
 from db import db
+from routes.auth import auth
+from routes.admin import admin
+from routes.student import student
+from routes.examiner import examiner
 app = Flask(__name__)
 app.config.from_object(Config)
 
 db.init_app(app)
+
+app.register_blueprint(auth)
+app.register_blueprint(admin)
+app.register_blueprint(student)
+app.register_blueprint(examiner)
 
 with app.app_context():
     from models import *
