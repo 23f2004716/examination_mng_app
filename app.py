@@ -1,6 +1,8 @@
 from flask import Flask
 from config.config import config as Config
 from db import db
+from flask_migrate import Migrate
+
 from routes.auth import auth
 from routes.admin import admin
 from routes.student import student
@@ -9,6 +11,7 @@ app = Flask(__name__)
 app.config.from_object(Config)
 
 db.init_app(app)
+migrate = Migrate(app, db)
 
 app.register_blueprint(auth)
 app.register_blueprint(admin)

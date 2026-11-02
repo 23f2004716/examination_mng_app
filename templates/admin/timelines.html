@@ -1,0 +1,79 @@
+
+{% extends "index.html" %}
+
+{% block title %}Examination Timelines| Examination System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <h2 class="fw-bold mb-2">Examination Timelines</h2>
+    <p class="text-muted mb-4">
+        Configure the examiner slot creation and student booking periods.
+    </p>
+
+    <div class="alert alert-info">
+        <i class="bi bi-info-circle"></i>
+        Timeline configuration requires persistent database settings.
+        The current route does not save these values.
+    </div>
+
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Examiner Slot Creation Period</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+
+                <div class="mb-3">
+                    <label class="form-label">Slot Creation Start</label>
+                    <input type="datetime-local"
+                           name="slot_creation_start"
+                           class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Slot Creation End</label>
+                    <input type="datetime-local"
+                           name="slot_creation_end"
+                           class="form-control">
+                </div>
+
+                <button type="submit" class="btn btn-primary" disabled>
+                    Save Settings
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Student Booking Period</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST">
+
+                <div class="mb-3">
+                    <label class="form-label">Booking Start</label>
+                    <input type="datetime-local"
+                           name="booking_start"
+                           class="form-control">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Booking End</label>
+                    <input type="datetime-local"
+                           name="booking_end"
+                           class="form-control">
+                </div>
+
+                <button type="submit" class="btn btn-primary" disabled>
+                    Save Settings
+                </button>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

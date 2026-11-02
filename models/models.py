@@ -1,3 +1,4 @@
+from sqlalchemy import UniqueConstraint
 from db import db 
 from datetime import datetime
 from enum import Enum
@@ -112,6 +113,11 @@ class User(BaseModel):
         db.Boolean,
         nullable = False,
         default = True
+    )
+    is_approved = db.Column(
+        db.Boolean,
+        default=False,
+        nullable=False
     )
     
     student_profile = db.relationship(
@@ -243,10 +249,6 @@ class ExaminerProfile(BaseModel):
     slots = db.relationship(
         "Slot",
         back_populates = "examiner"
-    )
-    slots = db.relationship(
-        "Slot",
-        back_populates="examiner",
     )
     
     evaluations = db.relationship(
@@ -393,7 +395,7 @@ class Rubric(BaseModel):
         nullable = False,
         index = True 
     )
-    criterion_name = db.Column(
+    criterion = db.Column(
         db.String(250),
         nullable = False
     )
@@ -426,13 +428,13 @@ class Rubric(BaseModel):
         ),
         db.UniqueConstraint(
             "examination_id",
-            "criterion_name",
+            "criterion",
             name="uq_exam_rubric_criterion",
         ),
     )
 
     def __repr__(self):
-        return f"<ExaminationRubric criterion={self.criterion_name!r}>"
+        return f"<ExaminationRubric criterion={self.criterion!r}>"
 
 
 class Slot(BaseModel):
@@ -476,7 +478,7 @@ class Slot(BaseModel):
     def booked_seats(self):
         return sum(
             1 for booking in self.bookings 
-            if booking.status == BookingStatus.Booked
+            if booking.status == BookingStatus.SUBMITTED
         )
     
     @property
@@ -617,7 +619,9 @@ class Evaluation(BaseModel):
         cascade="all, delete-orphan",
         order_by="EvaluationScore.id",
     )
-
+    __table_args__ = (
+        UniqueConstraint("booking_id", name="uq_evaluation_booking"),
+    )
     __table_args__ = (
         db.CheckConstraint(
             "total_marks IS NULL OR total_marks >= 0",
@@ -626,7 +630,6 @@ class Evaluation(BaseModel):
     )
 
     def calculate_total(self):
-        """Calculate the sum of marks entered for rubric criteria."""
         return sum(score.marks_awarded for score in self.scores)
 
     def __repr__(self):

@@ -1,0 +1,68 @@
+
+{% extends "index.html" %}
+
+{% block title %}Booking History| Examination System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <h2 class="fw-bold mb-2">Examination History</h2>
+    <p class="text-muted mb-4">
+        Review student booking records.
+    </p>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body table-responsive">
+
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Student</th>
+                        <th>Examination</th>
+                        <th>Slot Date</th>
+                        <th>Booking Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>{{ booking.id }}</td>
+                        <td>
+                            {{ booking.student.user.name if booking.student and booking.student.user else '-' }}
+                        </td>
+                        <td>
+                            {{ booking.slot.examination.title if booking.slot and booking.slot.examination else '-' }}
+                        </td>
+                        <td>
+                            {% if booking.slot %}
+                                {{ booking.slot.start_time.strftime('%d-%m-%Y %I:%M %p') }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if booking.status %}
+                                <span class="badge bg-secondary">
+                                    {{ booking.status.value if booking.status.value is defined else booking.status }}
+                                </span>
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            No history records found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

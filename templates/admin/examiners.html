@@ -1,0 +1,102 @@
+{% extends "index.html" %}
+
+{% block title %}Manage Examiners| Examination System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Manage Examiners</h2>
+        <a href="{{ url_for('admin.pending_examiner') }}"
+           class="btn btn-warning">Pending Approvals</a>
+    </div>
+
+    <form method="GET" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="search" name="q" value="{{ query }}"
+                   class="form-control"
+                   placeholder="Search by name, email or ID">
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary">Search</button>
+            <a href="{{ url_for('admin.examiners') }}"
+               class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Approval</th>
+                        <th>Account</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for examiner in examiners %}
+                    <tr>
+                        <td>{{ examiner.id }}</td>
+                        <td>{{ examiner.name }}</td>
+                        <td>{{ examiner.email }}</td>
+                        <td>
+                            {% if examiner.is_approved %}
+                            <span class="badge bg-success">Approved</span>
+                            {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if examiner.is_active %}
+                            <span class="badge bg-success">Active</span>
+                            {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if examiner.is_approved %}
+                                {% if examiner.is_active %}
+                                <form method="POST"
+                                      action="{{ url_for('admin.deactivate_examiner', examiner_id=examiner.id) }}"
+                                      class="d-inline">
+                                    <button class="btn btn-danger btn-sm">
+                                        Deactivate
+                                    </button>
+                                </form>
+                                {% else %}
+                                <form method="POST"
+                                      action="{{ url_for('admin.activate_examiner', examiner_id=examiner.id) }}"
+                                      class="d-inline">
+                                    <button class="btn btn-success btn-sm">
+                                        Activate
+                                    </button>
+                                </form>
+                                {% endif %}
+                            {% else %}
+                                <form method="POST"
+                                      action="{{ url_for('admin.approve_examiner', examiner_id=examiner.id) }}"
+                                      class="d-inline">
+                                    <button class="btn btn-primary btn-sm">
+                                        Approve
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No examiners found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,13 +1,113 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <h1>
-        Hi Admin Dashboard
-    </h1>
-</body>
-</html>
+{% extends "index.html" %}
+
+{% block title %}Admin Dashboard | Examination System{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Admin Dashboard</h2>
+            <p class="text-muted mb-0">Examination Management Overview</p>
+        </div>
+        <a href="{{ url_for('admin.pending_examiner') }}"
+           class="btn btn-warning">
+            Pending Examiners
+            <span class="badge bg-dark">{{ pending_examiners }}</span>
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+
+        {% set stats = [
+            ('Students', total_students, 'people', 'primary', 'admin.students'),
+            ('Examiners', total_examiners, 'person-badge', 'success', 'admin.examiners'),
+            ('Courses', total_courses, 'book', 'info', 'admin.courses'),
+            ('Examinations', total_examinations, 'file-text', 'warning', 'admin.examinations'),
+            ('Slots', total_slots, 'calendar-check', 'secondary', 'admin.slots'),
+            ('Bookings', total_bookings, 'ticket', 'dark', 'admin.bookings')
+        ] %}
+
+        {% for label, count, icon, color, endpoint in stats %}
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-2">
+            <a href="{{ url_for(endpoint) }}"
+               class="text-decoration-none">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <div class="text-{{ color }} mb-2">
+                            <i class="bi bi-{{ icon }} fs-3"></i>
+                        </div>
+                        <h3 class="fw-bold text-dark">{{ count }}</h3>
+                        <p class="text-muted mb-0">{{ label }}</p>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">Pending Examiner Approvals</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_examiners %}
+                    <div class="list-group list-group-flush">
+                        {% for examiner in recent_examiners %}
+                        <div class="list-group-item px-0 d-flex justify-content-between align-items-center">
+                            <div>
+                                <div class="fw-semibold">{{ examiner.name }}</div>
+                                <small class="text-muted">{{ examiner.email }}</small>
+                            </div>
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No pending examiners.</p>
+                    {% endif %}
+                    <a href="{{ url_for('admin.pending_examiner') }}"
+                       class="btn btn-outline-primary btn-sm mt-3">
+                        View All
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">Recent Examinations</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_examinations %}
+                    <div class="list-group list-group-flush">
+                        {% for exam in recent_examinations %}
+                        <div class="list-group-item px-0">
+                            <div class="fw-semibold">{{ exam.title }}</div>
+                            <small class="text-muted">
+                                Examination ID: {{ exam.id }}
+                            </small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No examinations available.</p>
+                    {% endif %}
+                    <a href="{{ url_for('admin.examinations') }}"
+                       class="btn btn-outline-primary btn-sm mt-3">
+                        View All
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,64 @@
+
+{% extends "index.html" %}
+
+{% block title %}Manage Rubrics| Examination System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Examination Rubrics</h2>
+        <a href="{{ url_for('admin.add_rubric') }}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Rubric
+        </a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Examination</th>
+                        <th>Criterion</th>
+                        <th>Maximum Marks</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rubric in rubrics %}
+                    <tr>
+                        <td>{{ rubric.id }}</td>
+                        <td>
+                            {{ rubric.examination.title if rubric.examination else '-' }}
+                        </td>
+                        <td>{{ rubric.criterion }}</td>
+                        <td>{{ rubric.max_marks }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('admin.edit_rubric', rubric_id=rubric.id) }}"
+                               class="btn btn-warning btn-sm">Edit</a>
+
+                            <form method="POST"
+                                  action="{{ url_for('admin.delete_rubric', rubric_id=rubric.id) }}"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Delete this rubric?');">
+                                <button class="btn btn-danger btn-sm">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            No rubrics available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

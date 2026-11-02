@@ -1,0 +1,66 @@
+{% extends "index.html" %}
+
+{% block title %}Pending Examiner| Examination system {% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Pending Examiner Approvals</h2>
+            <p class="text-muted mb-0">Review examiner registration requests.</p>
+        </div>
+        <a href="{{ url_for('admin.examiners') }}"
+           class="btn btn-outline-primary">All Examiners</a>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body table-responsive">
+
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Status</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for examiner in examiners %}
+                    <tr>
+                        <td>{{ examiner.id }}</td>
+                        <td>{{ examiner.name }}</td>
+                        <td>{{ examiner.email }}</td>
+                        <td>
+                            <span class="badge bg-warning text-dark">
+                                Pending
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <form method="POST"
+                                  action="{{ url_for('admin.approve_examiner', examiner_id=examiner.id) }}"
+                                  class="d-inline">
+                                <button type="submit"
+                                        class="btn btn-success btn-sm">
+                                    <i class="bi bi-check-circle"></i> Approve
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            No pending examiner requests.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

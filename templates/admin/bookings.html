@@ -1,0 +1,94 @@
+
+{% extends "index.html" %}
+
+{% block title %}Manage Bookings| Examination System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <h2 class="fw-bold mb-4">Manage Student Bookings</h2>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body table-responsive">
+
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Student</th>
+                        <th>Examination</th>
+                        <th>Current Slot</th>
+                        <th>Reschedule</th>
+                        <th>Change Examiner</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>{{ booking.id }}</td>
+                        <td>
+                            {{ booking.student.user.name if booking.student and booking.student.user else '-' }}
+                        </td>
+                        <td>
+                            {{ booking.slot.examination.title if booking.slot and booking.slot.examination else '-' }}
+                        </td>
+                        <td>
+                            {% if booking.slot %}
+                                {{ booking.slot.start_time.strftime('%d-%m-%Y %I:%M %p') }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('admin.reschedule_booking', booking_id=booking.id) }}">
+                                <div class="input-group input-group-sm">
+                                    <select name="slot_id" class="form-select" required>
+                                        <option value="">Select slot</option>
+                                        {% for slot in available_slots %}
+                                            {% if slot.id != booking.slot_id %}
+                                            <option value="{{ slot.id }}">
+                                                {{ slot.examination.title if slot.examination else 'Exam' }}
+                                                - {{ slot.start_time.strftime('%d-%m-%Y %I:%M %p') }}
+                                            </option>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </select>
+                                    <button class="btn btn-primary">Save</button>
+                                </div>
+                            </form>
+                        </td>
+
+                        <td>
+                            <form method="POST"
+                                  action="{{ url_for('admin.reassign_examiner', booking_id=booking.id) }}">
+                                <div class="input-group input-group-sm">
+                                    <select name="examiner_id" class="form-select" required>
+                                        <option value="">Select examiner</option>
+                                        {% for examiner in approved_examiners %}
+                                        <option value="{{ examiner.id }}">
+                                            {{ examiner.name }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <button class="btn btn-warning">Change</button>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            No bookings available.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

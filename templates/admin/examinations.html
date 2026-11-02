@@ -1,0 +1,74 @@
+
+{% extends "index.html" %}
+
+{% block title %}Manage Examinations| Examination System{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Manage Examinations</h2>
+        <a href="{{ url_for('admin.add_examination') }}"
+           class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Add Examination
+        </a>
+    </div>
+
+    <form method="GET" class="row g-2 mb-3">
+        <div class="col-md-5">
+            <input type="search" name="q" value="{{ query }}"
+                   class="form-control" placeholder="Search examination">
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary">Search</button>
+            <a href="{{ url_for('admin.examinations') }}"
+               class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Examination</th>
+                        <th>Course</th>
+                        <th>Description</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in examinations %}
+                    <tr>
+                        <td>{{ exam.id }}</td>
+                        <td class="fw-semibold">{{ exam.title }}</td>
+                        <td>{{ exam.course.name if exam.course else '-' }}</td>
+                        <td>{{ exam.description or '-' }}</td>
+                        <td class="text-end">
+                            <a href="{{ url_for('admin.edit_examination', examination_id=exam.id) }}"
+                               class="btn btn-warning btn-sm">Edit</a>
+
+                            <form method="POST"
+                                  action="{{ url_for('admin.delete_examination', examination_id=exam.id) }}"
+                                  class="d-inline"
+                                  onsubmit="return confirm('Delete this examination?');">
+                                <button class="btn btn-danger btn-sm">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-4">
+                            No examinations found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

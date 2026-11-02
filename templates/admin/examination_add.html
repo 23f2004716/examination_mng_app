@@ -1,0 +1,54 @@
+
+{% extends "index.html" %}
+
+{% block title %}Add Examination| Examination System{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card border-0 shadow-sm mx-auto" style="max-width: 750px;">
+        <div class="card-header bg-white py-3">
+            <h4 class="mb-0">Add Examination</h4>
+        </div>
+
+        <div class="card-body">
+            <form method="POST">
+
+                <div class="mb-3">
+                    <label class="form-label">Examination Title</label>
+                    <input type="text" name="title"
+                           class="form-control" required
+                           placeholder="Enter examination title">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Course</label>
+                    <select name="course_id" class="form-select" required>
+                        <option value="">Select Course</option>
+                        {% for course in courses %}
+                        <option value="{{ course.id }}">
+                            {{ course.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description" rows="4"
+                              class="form-control"
+                              placeholder="Enter examination description"></textarea>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Save Examination
+                    </button>
+                    <a href="{{ url_for('admin.examinations') }}"
+                       class="btn btn-outline-secondary">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
