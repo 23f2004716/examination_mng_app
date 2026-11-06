@@ -1,0 +1,109 @@
+
+{% extends "index.html" %}
+
+{% block title %}Examiner Profile{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">My Profile</h2>
+        <a href="{{ url_for('examiner.dashboard') }}"
+           class="btn btn-outline-secondary">Dashboard</a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h5 class="mb-0">Update Profile Information</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST">
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text"
+                                   name="name"
+                                   class="form-control"
+                                   value="{{ user.name }}"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email"
+                                   class="form-control"
+                                   value="{{ user.email }}"
+                                   readonly>
+                            <div class="form-text">
+                                Email address cannot be changed here.
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="text"
+                                   name="mobile_number"
+                                   class="form-control"
+                                   value="{{ user.mobile_number or '' }}"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Employee ID</label>
+                            <input type="text"
+                                   class="form-control"
+                                   value="{{ profile.employee_id }}"
+                                   readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Department</label>
+                            <input type="text"
+                                   name="department"
+                                   class="form-control"
+                                   value="{{ profile.department or '' }}"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Designation</label>
+                            <input type="text"
+                                   name="designation"
+                                   class="form-control"
+                                   value="{{ profile.designation or '' }}"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Account Status</label>
+                            <input type="text"
+                                   class="form-control"
+                                   value="{{ profile.status.value }}"
+                                   readonly>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                Update Profile
+                            </button>
+
+                            <a href="{{ url_for('examiner.dashboard') }}"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

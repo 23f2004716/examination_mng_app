@@ -1,0 +1,128 @@
+
+{% extends "index.html" %}
+
+{% block title %}Examination Details {% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Examination Details</h2>
+        <a href="{{ url_for('examiner.examinations') }}"
+           class="btn btn-outline-secondary">Back</a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+
+            <h4 class="fw-bold">{{ examination.name }}</h4>
+            <p class="text-muted">{{ examination.description or 'No description available.' }}</p>
+
+            <div class="row g-3 mt-2">
+                <div class="col-md-4">
+                    <strong>Course</strong>
+                    <p>{{ examination.course.name }}</p>
+                </div>
+                <div class="col-md-4">
+                    <strong>Exam Type</strong>
+                    <p>{{ examination.exam_type.value }}</p>
+                </div>
+                <div class="col-md-4">
+                    <strong>Status</strong>
+                    <p>{{ examination.status.value }}</p>
+                </div>
+                <div class="col-md-4">
+                    <strong>Duration</strong>
+                    <p>{{ examination.duration_minutes }} minutes</p>
+                </div>
+                <div class="col-md-4">
+                    <strong>Maximum Marks</strong>
+                    <p>{{ examination.max_marks }}</p>
+                </div>
+                <div class="col-md-4">
+                    <strong>Slot Creation Ends</strong>
+                    <p>
+                        {% if examination.slot_creation_end %}
+                        {{ examination.slot_creation_end.strftime('%d-%m-%Y %I:%M %p') }}
+                        {% else %}
+                        Not configured
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            {% if examination.slot_creation_start and examination.slot_creation_end %}
+            <p class="mb-1">
+                <strong>Slot Creation Period:</strong>
+                {{ examination.slot_creation_start.strftime('%d-%m-%Y %I:%M %p') }}
+                to
+                {{ examination.slot_creation_end.strftime('%d-%m-%Y %I:%M %p') }}
+            </p>
+            {% endif %}
+
+            {% if examination.booking_start %}
+            <p class="mb-0">
+                <strong>Student Booking Starts:</strong>
+                {{ examination.booking_start.strftime('%d-%m-%Y %I:%M %p') }}
+            </p>
+            {% endif %}
+
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="fw-bold mb-0">My Examination Slots</h4>
+        <a href="{{ url_for(
+            'examiner.add_slot',
+            examination_id=examination.id
+        ) }}" class="btn btn-success">
+            <i class="bi bi-plus-circle"></i> Create Slot
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            {% if slots %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Start Time</th>
+                            <th>End Time</th>
+                            <th>Capacity</th>
+                            <th>Booked</th>
+                            <th>Available</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in slots %}
+                        <tr>
+                            <td>{{ slot.start_time.strftime('%d-%m-%Y %I:%M %p') }}</td>
+                            <td>{{ slot.end_time.strftime('%I:%M %p') }}</td>
+                            <td>{{ slot.capacity }}</td>
+                            <td>{{ slot.booked_seats }}</td>
+                            <td>{{ slot.available_seats }}</td>
+                            <td>{{ slot.status.value }}</td>
+                            <td>
+                                <a href="{{ url_for(
+                                    'examiner.slot_bookings',
+                                    slot_id=slot.id
+                                ) }}" class="btn btn-sm btn-outline-primary">
+                                    Students
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">No slots have been created yet.</p>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

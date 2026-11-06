@@ -1,0 +1,84 @@
+
+{% extends "index.html" %}
+
+{% block title %}Booked Students{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Booked Students</h2>
+            <p class="text-muted mb-0">
+                Students booked into your examination slots.
+            </p>
+        </div>
+        <a href="{{ url_for('examiner.dashboard') }}"
+           class="btn btn-outline-secondary">Dashboard</a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            {% if bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Student Name</th>
+                            <th>Student ID</th>
+                            <th>Examination</th>
+                            <th>Slot Date</th>
+                            <th>Slot Time</th>
+                            <th>Booking Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ booking.student.user.name }}</td>
+                            <td>{{ booking.student.student_id }}</td>
+                            <td>{{ booking.examination.name }}</td>
+                            <td>{{ booking.slot.start_time.strftime('%d-%m-%Y') }}</td>
+                            <td>
+                                {{ booking.slot.start_time.strftime('%I:%M %p') }}
+                                -
+                                {{ booking.slot.end_time.strftime('%I:%M %p') }}
+                            </td>
+                            <td>
+                                <span class="badge bg-success">
+                                    {{ booking.status.value }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for(
+                                    'examiner.evaluate_booking',
+                                    booking_id=booking.id
+                                ) }}" class="btn btn-sm btn-primary">
+                                    Evaluate
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-people display-4 text-muted"></i>
+                <h5 class="mt-3">No students booked yet</h5>
+                <p class="text-muted">
+                    Students who book your slots will appear here.
+                </p>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

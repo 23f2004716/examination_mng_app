@@ -1,0 +1,152 @@
+
+{% extends "index.html" %}
+
+{% block title %}Evaluate Student{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Student Evaluation</h2>
+        <a href="{{ url_for('examiner.evaluations') }}"
+           class="btn btn-outline-secondary">Back</a>
+    </div>
+
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0">Student Information</h5>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <strong>Student Name</strong>
+                    <p>{{ booking.student.user.name }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Student ID</strong>
+                    <p>{{ booking.student.student_id }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Department</strong>
+                    <p>{{ booking.student.department }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Examination</strong>
+                    <p>{{ examination.name }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Course</strong>
+                    <p>{{ examination.course.name }}</p>
+                </div>
+
+                <div class="col-md-4">
+                    <strong>Maximum Marks</strong>
+                    <p>{{ examination.max_marks }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <form method="POST">
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">Evaluation Rubrics</h5>
+            </div>
+
+            <div class="card-body">
+
+                {% for rubric in rubrics %}
+                <div class="border rounded p-3 mb-3">
+
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold mb-0">
+                            {{ loop.index }}. {{ rubric.criterion }}
+                        </h6>
+
+                        <span class="badge bg-primary">
+                            Maximum: {{ rubric.max_marks }}
+                        </span>
+                    </div>
+
+                    {% if rubric.description %}
+                    <p class="text-muted">
+                        {{ rubric.description }}
+                    </p>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label">Marks Awarded</label>
+
+                        <input type="number"
+                               name="marks_{{ rubric.id }}"
+                               class="form-control"
+                               min="0"
+                               max="{{ rubric.max_marks }}"
+                               step="0.01"
+                               value="{% if evaluation %}{% for score in evaluation.scores %}{% if score.rubric_id == rubric.id %}{{ score.marks_awarded }}{% endif %}{% endfor %}{% endif %}"
+                               required>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label">Comments</label>
+
+                        <textarea name="comments_{{ rubric.id }}"
+                                  class="form-control"
+                                  rows="2"
+                                  placeholder="Enter comments for this criterion">{% if evaluation %}{% for score in evaluation.scores %}{% if score.rubric_id == rubric.id %}{{ score.comments or '' }}{% endif %}{% endfor %}{% endif %}</textarea>
+                    </div>
+
+                </div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0">Overall Evaluation</h5>
+            </div>
+
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Overall Remarks</label>
+
+                    <textarea name="remarks"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Enter overall remarks about the student's performance">{% if evaluation and evaluation.remarks is defined %}{{ evaluation.remarks or '' }}{% endif %}</textarea>
+                </div>
+
+                <p class="text-muted small mb-0">
+                    Maximum examination marks: {{ examination.max_marks }}
+                </p>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+            <button type="submit"
+                    name="action"
+                    value="save"
+                    class="btn btn-outline-primary">
+                Save Draft
+            </button>
+
+            <button type="submit"
+                    name="action"
+                    value="submit"
+                    class="btn btn-success"
+                    onclick="return confirm('Are you sure you want to submit this evaluation?');">
+                Submit Evaluation
+            </button>
+        </div>
+
+    </form>
+
+</div>
+{% endblock %}

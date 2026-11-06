@@ -1,0 +1,95 @@
+
+{% extends "index.html" %}
+
+{% block title %}Student Evaluations{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">Student Evaluations</h2>
+            <p class="text-muted mb-0">
+                Evaluate students using examination rubrics.
+            </p>
+        </div>
+        <a href="{{ url_for('examiner.dashboard') }}"
+           class="btn btn-outline-secondary">Dashboard</a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            {% if bookings %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>#</th>
+                            <th>Student</th>
+                            <th>Student ID</th>
+                            <th>Examination</th>
+                            <th>Slot Date</th>
+                            <th>Evaluation Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td>{{ loop.index }}</td>
+                            <td>{{ booking.student.user.name }}</td>
+                            <td>{{ booking.student.student_id }}</td>
+                            <td>{{ booking.examination.name }}</td>
+                            <td>{{ booking.slot.start_time.strftime('%d-%m-%Y') }}</td>
+
+                            <td>
+                                {% if booking.evaluation %}
+                                    {% if booking.evaluation.status.value == 'PUBLISHED' %}
+                                        <span class="badge bg-success">Published</span>
+                                    {% elif booking.evaluation.status.value == 'SUBMITTED' %}
+                                        <span class="badge bg-primary">Submitted</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">Draft</span>
+                                    {% endif %}
+                                {% else %}
+                                    <span class="badge bg-danger">Pending</span>
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                {% if not booking.evaluation or
+                                      booking.evaluation.status.value == 'DRAFT' %}
+                                    <a href="{{ url_for(
+                                        'examiner.evaluate_booking',
+                                        booking_id=booking.id
+                                    ) }}" class="btn btn-sm btn-primary">
+                                        Evaluate
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted small">
+                                        Evaluation completed
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-clipboard-check display-4 text-muted"></i>
+                <h5 class="mt-3">No evaluations available</h5>
+                <p class="text-muted">
+                    Booked students will appear here for evaluation.
+                </p>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -604,6 +604,11 @@ class Evaluation(BaseModel):
         nullable = True
     )
     
+    remarks = db.Column(
+        db.Text, 
+        nullable=True
+    )
+    
     booking = db.relationship(
         "Booking",
         back_populates = "evaluation"
@@ -679,3 +684,29 @@ class EvaluationScore(BaseModel):
             f"<EvaluationScore evaluation_id={self.evaluation_id} "
             f"rubric_id={self.rubric_id} marks={self.marks_awarded}>"
         )
+
+
+class ExaminerAssignment(BaseModel):
+    __tablename__ = "examiner_assignments"
+
+    examiner_id = db.Column(
+        db.Integer,
+        db.ForeignKey("examiner_profiles.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    examination_id = db.Column(
+        db.Integer,
+        db.ForeignKey("examinations.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True
+    )
+
+    __table_args__ = (
+        db.UniqueConstraint(
+            "examiner_id",
+            "examination_id",
+            name="uq_examiner_examination_assignment"
+        ),
+    )
