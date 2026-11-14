@@ -1,0 +1,77 @@
+
+{% extends "index.html" %}
+
+{% block title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">My Profile</h4>
+                </div>
+
+                <div class="card-body">
+                    <form method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="name" class="form-control"
+                                   value="{{ user.name }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" class="form-control"
+                                   value="{{ user.email }}" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="text" name="mobile_number" class="form-control"
+                                   value="{{ user.mobile_number or '' }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Student ID</label>
+                            <input type="text" class="form-control"
+                                   value="{{ profile.student_id }}" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Department</label>
+                            <input type="text" name="department" class="form-control"
+                                   value="{{ profile.department or '' }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Program</label>
+                            <input type="text" name="program" class="form-control"
+                                   value="{{ profile.program or '' }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Semester</label>
+                            <select name="semester" class="form-select" required>
+                                {% for sem in range(1, 13) %}
+                                <option value="{{ sem }}"
+                                    {% if profile.semester == sem %}selected{% endif %}>
+                                    Semester {{ sem }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            Update Profile
+                        </button>
+
+                        <a href="{{ url_for('student.dashboard') }}"
+                           class="btn btn-secondary">Back</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,23 +1,26 @@
-
 {% extends "index.html" %}
 
-{% block title %}Edit Examination| Examination System{% endblock %}
+{% block title %}Edit Examination | Examination System{% endblock %}
 
 {% block content %}
 <div class="container py-4">
     <div class="card border-0 shadow-sm mx-auto" style="max-width: 750px;">
+
         <div class="card-header bg-white py-3">
             <h4 class="mb-0">Edit Examination</h4>
         </div>
 
         <div class="card-body">
+
             <form method="POST">
+
+                <h5 class="mb-3">Examination Details</h5>
 
                 <div class="mb-3">
                     <label class="form-label">Examination Title</label>
-                    <input type="text" name="title"
+                    <input type="text" name="name"
                            class="form-control" required
-                           value="{{ examination.title }}">
+                           value="{{ examination.name }}">
                 </div>
 
                 <div class="mb-3">
@@ -38,15 +41,76 @@
                               class="form-control">{{ examination.description or '' }}</textarea>
                 </div>
 
+                <div class="mb-3">
+                    <label class="form-label">Examination Type</label>
+                    <select name="exam_type" class="form-select" required>
+                        {% for exam_type in exam_types %}
+                        <option value="{{ exam_type.value }}"
+                            {% if examination.exam_type == exam_type %}selected{% endif %}>
+                            {{ exam_type.value.replace('_', ' ').title() }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Duration (Minutes)</label>
+                    <input type="number" name="duration_minutes"
+                           class="form-control" min="1" required
+                           value="{{ examination.duration_minutes }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Maximum Marks</label>
+                    <input type="number" name="max_marks"
+                           class="form-control" min="0.01"
+                           step="0.01" required
+                           value="{{ examination.max_marks }}">
+                </div>
+
+                <hr>
+
+                <h5 class="mb-3">Booking Timeline</h5>
+
+                <div class="alert alert-info">
+                    You can change the booking period here.
+                    Students will be able to book only when the examination
+                    status is Booking Open and the current date is within
+                    the selected booking period.
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Booking Start Date & Time</label>
+                    <input type="datetime-local"
+                           name="booking_start"
+                           class="form-control"
+                           value="{{ examination.booking_start.strftime('%Y-%m-%dT%H:%M') if examination.booking_start else '' }}">
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Booking End Date & Time</label>
+                    <input type="datetime-local"
+                           name="booking_end"
+                           class="form-control"
+                           value="{{ examination.booking_end.strftime('%Y-%m-%dT%H:%M') if examination.booking_end else '' }}">
+                </div>
+
                 <div class="d-flex gap-2">
+
                     <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i>
                         Update Examination
                     </button>
+
                     <a href="{{ url_for('admin.examinations') }}"
-                       class="btn btn-outline-secondary">Cancel</a>
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+
                 </div>
 
             </form>
+
         </div>
     </div>
 </div>

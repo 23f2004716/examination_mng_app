@@ -46,11 +46,12 @@
                     </li>
                     {% endif %}
 
-                    <li class="nav-item">
-                        <a href="{{ url_for('auth.logout') }}"
-                           class="btn btn-outline-light btn-sm">
-                            Logout
-                        </a>
+                    <li class="nav-item"> 
+                        <form method="POST" action="{{ url_for('auth.logout') }}">
+                            <button type="submit" class="btn btn-outline-light btn-sm">
+                                Logout
+                            </button>
+                        </form>
                     </li>
 
                 {% endif %}

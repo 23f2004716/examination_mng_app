@@ -1,0 +1,110 @@
+{% extends "index.html" %}
+
+{% block title %}Student Registration{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Student Registration</h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="POST"
+                          action="{{ url_for('auth.register', role='student') }}">
+
+                        <input type="hidden" name="role" value="student">
+
+                        <h5 class="mb-3">Personal Details</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="name"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="text" name="mobile_number"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" name="password"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" name="confirm_password"
+                                   class="form-control" required>
+                        </div>
+
+                        <hr>
+
+                        <h5 class="mb-3">Student Details</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Student ID</label>
+                            <input type="text" name="student_id"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Department</label>
+                            <input type="text" name="student_department"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Program</label>
+                            <input type="text" name="program"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Semester</label>
+                            <select name="semester" class="form-select" required>
+                                <option value="">Select Semester</option>
+                                {% for i in range(1, 13) %}
+                                    <option value="{{ i }}">Semester {{ i }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Enrollment Year</label>
+                            <input type="number" name="enrollment_year"
+                                   class="form-control"
+                                   min="2000" max="2100" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100">
+                            Register as Student
+                        </button>
+
+                    </form>
+
+                    <div class="text-center mt-3">
+                        Already registered?
+                        <a href="{{ url_for('auth.login') }}">Login</a>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

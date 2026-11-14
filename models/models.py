@@ -39,6 +39,7 @@ class BookingStatus(str, Enum):
     DRAFT = "draft"
     SUBMITTED = "submitted"
     PUBLISHED = "published"
+    CANCELLED = "cancelled"
 
 class EvaluationStatus(str, Enum):
     DRAFT = "draft"

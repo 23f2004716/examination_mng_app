@@ -1,46 +1,42 @@
 {% extends "index.html" %}
 
-{% block title %}Register| Examination System {% endblock %}
+{% block title %}Register{% endblock %}
 
 {% block content %}
-<div class = "d-flex justify-content-center align-items-center container mt-5">
-    <div class = "card p-4 shadow" style = "width:400px">
-        <h2>Create Account</h2>
-        <form action="{{ url_for('auth.register') }}" method="POST">
-                <div class="form-group">
-                    <label for="name" class="form-label">Name:</label>
-                    <input type="text" class="form-control" id="name" name="name" required>
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+
+            <div class="card shadow">
+                <div class="card-body text-center p-4">
+
+                    <h3 class="mb-4">Create an Account</h3>
+
+                    <p class="text-muted">
+                        Select your role to continue registration.
+                    </p>
+
+                    <a href="{{ url_for('auth.register', role='student') }}"
+                       class="btn btn-primary w-100 mb-3">
+                        Register as Student
+                    </a>
+
+                    <a href="{{ url_for('auth.register', role='examiner') }}"
+                       class="btn btn-success w-100">
+                        Register as Examiner
+                    </a>
+
+                    <hr>
+
+                    <p class="mb-0">
+                        Already have an account?
+                        <a href="{{ url_for('auth.login') }}">Login</a>
+                    </p>
+
                 </div>
+            </div>
 
-                <div class="form-group">
-                    <label for="email" class="form-label">Email:</label>
-                    <input type="email" class="form-control" id="email" name="email" required>
-                </div>
-
-                
-                <div class="form-group">
-                    <label for="mobile_number" class="form-label">Mobile Number:</label>
-                    <input type="text" class="form-control" id="mobile_number" name="mobile_number" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="password" class="form-label">Password:</label>
-                    <input type="password" class="form-control" id="password" name="password" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="confirm_password" class="form-label">Confirm Password:</label>
-                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
-                </div>
-
-                <button type="submit" class="btn btn-success w-100">
-                    Register
-                </button>
-
-                <p class="text-center mt-3">
-                    Already have an account? <a href="{{ url_for('auth.login') }}">Login here</a>
-                </p>
-        </form>
+        </div>
     </div>
 </div>
 {% endblock %}

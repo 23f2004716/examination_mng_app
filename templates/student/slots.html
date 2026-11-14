@@ -1,0 +1,72 @@
+
+{% extends "index.html" %}
+
+{% block title %}Available Slots{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2>Available Slots</h2>
+    <p class="text-muted">{{ exam.name }}</p>
+
+    {% if existing_booking %}
+        <div class="alert alert-info">
+            You have already booked this examination.
+        </div>
+    {% elif not is_booking_open %}
+        <div class="alert alert-warning">
+            Booking is not currently open.
+        </div>
+    {% else %}
+        <div class="row g-3 mt-2">
+            {% for slot in slots %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            Slot #{{ slot.id }}
+                        </h5>
+
+                        <p>
+                            <strong>Examiner:</strong>
+                            {{ slot.examiner.user.name }}
+                        </p>
+
+                        <p>
+                            <strong>Start:</strong>
+                            {{ slot.start_time.strftime('%d-%m-%Y %I:%M %p') }}
+                        </p>
+
+                        <p>
+                            <strong>End:</strong>
+                            {{ slot.end_time.strftime('%d-%m-%Y %I:%M %p') }}
+                        </p>
+
+                        <p>
+                            <strong>Available Seats:</strong>
+                            {{ slot.available_seats }}
+                        </p>
+
+                        <form method="POST"
+                              action="{{ url_for('student.book_slot', slot_id=slot.id) }}"
+                              onsubmit="return confirm('Are you sure you want to book this slot?');">
+                            <button type="submit" class="btn btn-primary w-100">
+                                Book This Slot
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12">
+                <div class="alert alert-info">
+                    No available slots found for this examination.
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <a href="{{ url_for('student.examination_details', exam_id=exam.id) }}"
+       class="btn btn-secondary mt-3">Back</a>
+</div>
+{% endblock %}

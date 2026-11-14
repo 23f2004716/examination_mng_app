@@ -1,0 +1,71 @@
+
+{% extends "index.html" %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-3">My Bookings</h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Exam</th>
+                        <th>Course</th>
+                        <th>Examiner</th>
+                        <th>Slot Date</th>
+                        <th>Start Time</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>{{ booking.examination.name }}</td>
+                        <td>{{ booking.examination.course.name }}</td>
+                        <td>{{ booking.slot.examiner.user.name }}</td>
+                        <td>{{ booking.slot.start_time.strftime('%d-%m-%Y') }}</td>
+                        <td>{{ booking.slot.start_time.strftime('%I:%M %p') }}</td>
+                        <td>
+                            {% if booking.status.value == 'submitted' %}
+                                <span class="badge bg-success">Confirmed</span>
+                            {% elif booking.status.value == 'published' %}
+                                <span class="badge bg-primary">Published</span>
+                            {% elif booking.status.value == 'cancelled' %}
+                                <span class="badge bg-danger">Cancelled</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ booking.status.value|title }}</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if booking.status.value == 'submitted' and booking.slot.start_time > now %}
+                            <form method="POST"
+                                  action="{{ url_for('student.cancel_booking', booking_id=booking.id) }}"
+                                  onsubmit="return confirm('Cancel this booking?');">
+                                <button class="btn btn-sm btn-danger" type="submit">
+                                    Cancel
+                                </button>
+                            </form>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted">
+                            You have not made any bookings yet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

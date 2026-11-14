@@ -1,0 +1,50 @@
+
+{% extends "index.html" %}
+
+{% block title %}Examination History{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-3">Examination History</h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body table-responsive">
+            <table class="table table-bordered table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Examination</th>
+                        <th>Course</th>
+                        <th>Exam Date</th>
+                        <th>Examiner</th>
+                        <th>Booking Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>{{ booking.examination.name }}</td>
+                        <td>{{ booking.examination.course.name }}</td>
+                        <td>{{ booking.slot.start_time.strftime('%d-%m-%Y %I:%M %p') }}</td>
+                        <td>{{ booking.slot.examiner.user.name }}</td>
+                        <td>
+                            {% if booking.status.value == 'cancelled' %}
+                                <span class="badge bg-danger">Cancelled</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ booking.status.value|title }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center text-muted">
+                            No examination history found.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

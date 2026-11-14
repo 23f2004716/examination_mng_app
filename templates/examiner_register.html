@@ -1,0 +1,98 @@
+{% extends "index.html" %}
+
+{% block title %}Examiner Registration{% endblock %}
+
+{% block content %}
+<div class="container mt-4 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">Examiner Registration</h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <form method="POST"
+                          action="{{ url_for('auth.register', role='examiner') }}">
+
+                        <input type="hidden" name="role" value="examiner">
+
+                        <h5 class="mb-3">Personal Details</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Full Name</label>
+                            <input type="text" name="name"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" name="email"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Mobile Number</label>
+                            <input type="text" name="mobile_number"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" name="password"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" name="confirm_password"
+                                   class="form-control" required>
+                        </div>
+
+                        <hr>
+
+                        <h5 class="mb-3">Professional Details</h5>
+
+                        <div class="mb-3">
+                            <label class="form-label">Employee ID</label>
+                            <input type="text" name="employee_id"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Department</label>
+                            <input type="text" name="examiner_department"
+                                   class="form-control" required>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Designation</label>
+                            <input type="text" name="designation"
+                                   class="form-control" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">
+                            Register as Examiner
+                        </button>
+
+                    </form>
+
+                    <div class="text-center mt-3">
+                        Already registered?
+                        <a href="{{ url_for('auth.login') }}">Login</a>
+                    </div>
+
+                    <div class="alert alert-warning mt-3 mb-0">
+                        Your account will remain pending until the Admin
+                        approves your registration.
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

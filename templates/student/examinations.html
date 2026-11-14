@@ -1,0 +1,78 @@
+
+{% extends "index.html" %}
+
+{% block title %}Available Examinations{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="mb-3">Available Examinations</h2>
+
+    <form method="GET" class="card card-body shadow-sm mb-4">
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" class="form-control"
+                       placeholder="Exam or course name"
+                       value="{{ search }}">
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Exam Type</label>
+                <select name="exam_type" class="form-select">
+                    <option value="">All Types</option>
+                    <option value="viva" {% if exam_type == 'viva' %}selected{% endif %}>Viva</option>
+                    <option value="practical" {% if exam_type == 'practical' %}selected{% endif %}>Practical</option>
+                    <option value="project_demo" {% if exam_type == 'project_demo' %}selected{% endif %}>Project Demo</option>
+                    <option value="assessment" {% if exam_type == 'assessment' %}selected{% endif %}>Assessment</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Department</label>
+                <input type="text" name="department" class="form-control"
+                       placeholder="Department"
+                       value="{{ department }}">
+            </div>
+
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="row g-3">
+        {% for exam in exams %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <span class="badge bg-success mb-2">Booking Open</span>
+                    <h5 class="card-title">{{ exam.name }}</h5>
+
+                    <p class="mb-1">
+                        <strong>Course:</strong> {{ exam.course.name }}
+                    </p>
+                    <p class="mb-1">
+                        <strong>Type:</strong> {{ exam.exam_type.value|replace('_', ' ')|title }}
+                    </p>
+                    <p class="mb-1">
+                        <strong>Duration:</strong> {{ exam.duration_minutes }} minutes
+                    </p>
+                    <p class="mb-3">
+                        <strong>Maximum Marks:</strong> {{ exam.max_marks }}
+                    </p>
+
+                    <a href="{{ url_for('student.examination_details', exam_id=exam.id) }}"
+                       class="btn btn-primary w-100">View Details</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="alert alert-info">
+                No examinations are currently available.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

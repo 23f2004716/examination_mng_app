@@ -1,0 +1,53 @@
+
+{% extends "index.html" %}
+
+{% block title %}Examination Details{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">{{ exam.name }}</h4>
+        </div>
+
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <p><strong>Course:</strong> {{ exam.course.name }}</p>
+                    <p><strong>Exam Type:</strong> {{ exam.exam_type.value|replace('_', ' ')|title }}</p>
+                    <p><strong>Duration:</strong> {{ exam.duration_minutes }} minutes</p>
+                </div>
+
+                <div class="col-md-6">
+                    <p><strong>Maximum Marks:</strong> {{ exam.max_marks }}</p>
+                    <p><strong>Booking Starts:</strong> {{ exam.booking_start.strftime('%d-%m-%Y %I:%M %p') if exam.booking_start else 'Not announced' }}</p>
+                    <p><strong>Booking Ends:</strong> {{ exam.booking_end.strftime('%d-%m-%Y %I:%M %p') if exam.booking_end else 'Not announced' }}</p>
+                </div>
+            </div>
+
+            <hr>
+
+            {% if existing_booking %}
+                <div class="alert alert-success">
+                    You have already booked this examination.
+                    <strong>Status:</strong> {{ existing_booking.status.value|title }}
+                </div>
+
+                <a href="{{ url_for('student.bookings') }}"
+                   class="btn btn-outline-primary">View My Bookings</a>
+
+            {% elif is_booking_open %}
+                <a href="{{ url_for('student.slots', exam_id=exam.id) }}"
+                   class="btn btn-primary">View Available Slots</a>
+            {% else %}
+                <div class="alert alert-warning">
+                    Booking is currently closed for this examination.
+                </div>
+            {% endif %}
+
+            <a href="{{ url_for('student.examinations') }}"
+               class="btn btn-secondary">Back to Examinations</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
