@@ -333,6 +333,14 @@ class Examination(BaseModel):
         db.Float,
         nullable = False
     )
+    exam_start_date = db.Column(
+        db.Date,
+        nullable=True
+    )
+    exam_end_date = db.Column(
+        db.Date,
+        nullable=True
+    )
     slot_creation_start = db.Column(
         db.DateTime(timezone = True),
         nullable = True

@@ -7,8 +7,15 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold">Manage Examiners</h2>
-        <a href="{{ url_for('admin.pending_examiner') }}"
-           class="btn btn-warning">Pending Approvals</a>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin.admin_dashboard') }}"
+                class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+        
+            <a href="{{ url_for('admin.pending_examiner') }}"
+                class="btn btn-warning">Pending Approvals</a>
+        </div>
     </div>
 
     <form method="GET" class="row g-2 mb-3">

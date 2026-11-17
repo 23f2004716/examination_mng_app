@@ -8,6 +8,11 @@
 
     <h2 class="fw-bold mb-4">Manage Student Bookings</h2>
 
+    <a href="{{ url_for('admin.admin_dashboard') }}"
+        class="btn btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+    </a>
+
     <div class="card border-0 shadow-sm">
         <div class="card-body table-responsive">
 
@@ -20,6 +25,7 @@
                         <th>Current Slot</th>
                         <th>Reschedule</th>
                         <th>Change Examiner</th>
+                        <th>Actions</th>
                     </tr>
                 </thead>
 
@@ -31,7 +37,7 @@
                             {{ booking.student.user.name if booking.student and booking.student.user else '-' }}
                         </td>
                         <td>
-                            {{ booking.slot.examination.title if booking.slot and booking.slot.examination else '-' }}
+                            {{ booking.slot.examination.name if booking.slot and booking.slot.examination else '-' }}
                         </td>
                         <td>
                             {% if booking.slot %}
@@ -48,11 +54,12 @@
                                     <select name="slot_id" class="form-select" required>
                                         <option value="">Select slot</option>
                                         {% for slot in available_slots %}
-                                            {% if slot.id != booking.slot_id %}
-                                            <option value="{{ slot.id }}">
-                                                {{ slot.examination.title if slot.examination else 'Exam' }}
-                                                - {{ slot.start_time.strftime('%d-%m-%Y %I:%M %p') }}
-                                            </option>
+                                            {% if slot.id != booking.slot_id and slot.available_seats > 0 %}
+                                                <option value="{{ slot.id }}">
+                                                    {{ slot.examination.name if slot.examination else 'Exam' }}
+                                                    - {{ slot.start_time.strftime('%d-%m-%Y %I:%M %p') }}
+                                                    (Seats: {{ slot.available_seats }})
+                                                </option>
                                             {% endif %}
                                         {% endfor %}
                                     </select>
@@ -68,8 +75,8 @@
                                     <select name="examiner_id" class="form-select" required>
                                         <option value="">Select examiner</option>
                                         {% for examiner in approved_examiners %}
-                                        <option value="{{ examiner.id }}">
-                                            {{ examiner.name }}
+                                        <option value="{{ examiner.user_id }}">
+                                            {{ examiner.user.name if examiner.user else 'Name not available' }}
                                         </option>
                                         {% endfor %}
                                     </select>
@@ -77,10 +84,35 @@
                                 </div>
                             </form>
                         </td>
+
+                        <td>
+                            {% if booking.status == BookingStatus.SUBMITTED %}
+
+                                <form method="POST"
+                                    action="{{ url_for('admin.cancel_booking', booking_id=booking.id) }}"
+                                    onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="bi bi-x-circle"></i> Cancel
+                                    </button>
+
+                                </form>
+
+                            {% elif booking.status == BookingStatus.CANCELLED %}
+
+                                <span class="badge bg-secondary">Cancelled</span>
+
+                            {% elif booking.status == BookingStatus.PUBLISHED %}
+
+                                <span class="badge bg-success">Published</span>
+
+                            {% endif %}
+                        </td>
+
                     </tr>
                     {% else %}
                     <tr>
-                        <td colspan="6" class="text-center text-muted py-4">
+                        <td colspan="7" class="text-center text-muted py-4">
                             No bookings available.
                         </td>
                     </tr>

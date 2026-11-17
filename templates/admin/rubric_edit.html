@@ -11,6 +11,7 @@
         </div>
 
         <div class="card-body">
+            
             <form method="POST">
 
                 <div class="mb-3">
@@ -19,7 +20,7 @@
                         {% for exam in examinations %}
                         <option value="{{ exam.id }}"
                             {% if rubric.examination_id == exam.id %}selected{% endif %}>
-                            {{ exam.title }}
+                            {{ exam.name }}
                         </option>
                         {% endfor %}
                     </select>
@@ -28,25 +29,50 @@
                 <div class="mb-3">
                     <label class="form-label">Evaluation Criterion</label>
                     <input type="text" name="criterion"
-                           class="form-control" required
-                           value="{{ rubric.criterion }}">
+                        class="form-control" required
+                        value="{{ rubric.criterion }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description"
+                            class="form-control"
+                            rows="3">{{ rubric.description or '' }}</textarea>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Maximum Marks</label>
                     <input type="number" name="max_marks"
-                           class="form-control" min="0.01"
-                           step="0.01" required
-                           value="{{ rubric.max_marks }}">
+                        class="form-control" min="0.01"
+                        step="0.01" required
+                        value="{{ rubric.max_marks }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Weightage</label>
+                    <input type="number" name="weightage"
+                        class="form-control" min="0.01"
+                        step="0.01" required
+                        value="{{ rubric.weightage }}">
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Display Order</label>
+                    <input type="number" name="display_order"
+                        class="form-control" min="1"
+                        step="1" required
+                        value="{{ rubric.display_order }}">
                 </div>
 
                 <button type="submit" class="btn btn-primary">
                     Update Rubric
                 </button>
+
                 <a href="{{ url_for('admin.rubrics') }}"
-                   class="btn btn-outline-secondary">Cancel</a>
+                class="btn btn-outline-secondary">Cancel</a>
 
             </form>
+
         </div>
     </div>
 </div>

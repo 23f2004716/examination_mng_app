@@ -1,4 +1,3 @@
-
 {% extends "index.html" %}
 
 {% block title %}Manage Examinations| Examination System{% endblock %}
@@ -6,12 +5,25 @@
 {% block content %}
 <div class="container-fluid py-4">
 
+
+
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold">Manage Examinations</h2>
-        <a href="{{ url_for('admin.add_examination') }}"
-           class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> Add Examination
-        </a>
+
+        <div class="d-flex gap-2">
+
+            <a href="{{ url_for('admin.admin_dashboard') }}"
+            class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+
+            <a href="{{ url_for('admin.add_examination') }}"
+            class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Examination
+            </a>
+            
+        </div>
+
     </div>
 
     <form method="GET" class="row g-2 mb-3">
@@ -42,21 +54,59 @@
                     {% for exam in examinations %}
                     <tr>
                         <td>{{ exam.id }}</td>
-                        <td class="fw-semibold">{{ exam.title }}</td>
+                        <td class="fw-semibold">{{ exam.name }}</td>
                         <td>{{ exam.course.name if exam.course else '-' }}</td>
                         <td>{{ exam.description or '-' }}</td>
                         <td class="text-end">
                             <a href="{{ url_for('admin.edit_examination', examination_id=exam.id) }}"
                                class="btn btn-warning btn-sm">Edit</a>
+                            
+                            <a href="{{ url_for('admin.rubrics', examination_id=exam.id) }}"
+                               class="btn btn-warning btn-sm">Rubrics</a>
+                            
+                            {% if exam.status == ExamStatus.DRAFT
+                                or exam.status == ExamStatus.SLOT_CREATION %}
 
-                            <form method="POST"
-                                  action="{{ url_for('admin.delete_examination', examination_id=exam.id) }}"
-                                  class="d-inline"
-                                  onsubmit="return confirm('Delete this examination?');">
-                                <button class="btn btn-danger btn-sm">
-                                    Delete
-                                </button>
-                            </form>
+                                <form method="POST"
+                                    action="{{ url_for('admin.open_examination_booking',
+                                                        examination_id=exam.id) }}"
+                                    class="d-inline">
+
+                                    <button type="submit" class="btn btn-success btn-sm">
+                                        <i class="bi bi-unlock"></i> Open Booking
+                                    </button>
+
+                                </form>
+
+                            {% endif %}
+
+                            {% if exam.bookings|length > 0 %}
+
+                                {% if exam.status.value != 'cancelled' %}
+                                    <form method="POST"
+                                        action="{{ url_for('admin.cancel_examination', examination_id=exam.id) }}"
+                                        class="d-inline"
+                                        onsubmit="return confirm('Cancel this examination?');">
+
+                                        <button type="submit" class="btn btn-secondary btn-sm">
+                                            Cancel
+                                        </button>
+                                    </form>
+                                {% endif %}
+                            {% else %}
+
+                                <form method="POST"
+                                    action="{{ url_for('admin.delete_examination', examination_id=exam.id) }}"
+                                    class="d-inline"
+                                    onsubmit="return confirm('Delete this examination permanently?');">
+
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        Delete
+                                    </button>
+                                </form>
+
+                            {% endif %}
+
                         </td>
                     </tr>
                     {% else %}

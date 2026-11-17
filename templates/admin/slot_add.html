@@ -1,61 +1,129 @@
-
 {% extends "index.html" %}
 
-{% block title %}Create Slot| Examination System{% endblock %}
+{% block title %}Create Slot | Examination System{% endblock %}
 
 {% block content %}
 <div class="container py-4">
     <div class="card border-0 shadow-sm mx-auto" style="max-width: 750px;">
+
         <div class="card-header bg-white py-3">
             <h4 class="mb-0">Create Examination Slot</h4>
         </div>
 
         <div class="card-body">
-            <form method="POST">
+
+            <!-- Step 1: Select Examination -->
+            <form method="GET" class="mb-4">
 
                 <div class="mb-3">
                     <label class="form-label">Examination</label>
-                    <select name="examination_id" class="form-select" required>
+
+                    <select name="examination_id"
+                            class="form-select"
+                            required>
+
                         <option value="">Select Examination</option>
+
                         {% for exam in examinations %}
-                        <option value="{{ exam.id }}">
-                            {{ exam.title }}
+                        <option value="{{ exam.id }}"
+                            {% if selected_exam and selected_exam.id == exam.id %}selected{% endif %}>
+                            {{ exam.name }} ({{ exam.course.name }})
                         </option>
                         {% endfor %}
+
                     </select>
                 </div>
 
+                <button type="submit" class="btn btn-outline-primary">
+                    Load Examination Dates
+                </button>
+
+            </form>
+
+            {% if selected_exam %}
+
+            <div class="alert alert-info">
+                <h6 class="fw-bold">{{ selected_exam.name }}</h6>
+
+                <p class="mb-1">
+                    <strong>Examination Starts:</strong>
+                    {{ selected_exam.exam_start_date.strftime('%d-%m-%Y') }}
+                </p>
+
+                <p class="mb-0">
+                    <strong>Examination Ends:</strong>
+                    {{ selected_exam.exam_end_date.strftime('%d-%m-%Y') }}
+                </p>
+            </div>
+
+            <!-- Step 2: Create Slot -->
+            <form method="POST">
+
+                <input type="hidden"
+                       name="examination_id"
+                       value="{{ selected_exam.id }}">
+
                 <div class="mb-3">
                     <label class="form-label">Examiner</label>
+
                     <select name="examiner_id" class="form-select" required>
                         <option value="">Select Approved Examiner</option>
+
                         {% for examiner in examiners %}
-                            <option value="{{ examiner.id }}">
-                                {{ examiner.user.name }} ({{ examiner.employee_id }})
-                            </option>
+                        <option value="{{ examiner.id }}">
+                            {{ examiner.user.name }} ({{ examiner.employee_id }})
+                        </option>
                         {% endfor %}
+
                     </select>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">Start Date and Time</label>
-                    <input type="datetime-local" name="start_time"
-                           class="form-control" required>
+
+                    <input type="datetime-local"
+                           name="start_time"
+                           class="form-control"
+                           min="{{ selected_exam.exam_start_date.strftime('%Y-%m-%d') }}T00:00"
+                           max="{{ selected_exam.exam_end_date.strftime('%Y-%m-%d') }}T23:59"
+                           required>
                 </div>
 
                 <div class="mb-3">
                     <label class="form-label">End Date and Time</label>
-                    <input type="datetime-local" name="end_time"
-                           class="form-control" required>
+
+                    <input type="datetime-local"
+                           name="end_time"
+                           class="form-control"
+                           min="{{ selected_exam.exam_start_date.strftime('%Y-%m-%d') }}T00:00"
+                           max="{{ selected_exam.exam_end_date.strftime('%Y-%m-%d') }}T23:59"
+                           required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Slot Capacity</label>
+
+                    <input type="number"
+                           name="capacity"
+                           class="form-control"
+                           min="1"
+                           value="1"
+                           required>
                 </div>
 
                 <button type="submit" class="btn btn-primary">
                     Create Slot
                 </button>
-                <a href="{{ url_for('admin.slots') }}"
-                   class="btn btn-outline-secondary">Cancel</a>
 
             </form>
+
+            {% endif %}
+
+            <a href="{{ url_for('admin.slots') }}"
+               class="btn btn-outline-secondary mt-3">
+                Cancel
+            </a>
+
         </div>
     </div>
 </div>

@@ -345,11 +345,11 @@ def delete_course(course_id):
     if Examination.query.filter_by(course_id=course_id).first():
         flash("Cannot delete this course examinations are linked.",
               "warning")
-        return redirect(url_for("admin/courses"))
+        return redirect(url_for("admin.courses"))
     
     db.session.delete(course)
     save_changes("Course deleted successfully.")
-    return redirect(url_for("admin/courses"))
+    return redirect(url_for("admin.courses"))
 
 @admin.route("/examinations")
 @login_required
@@ -366,9 +366,10 @@ def examinations():
     exam_list = exam_query.order_by(Examination.id.desc()).all()
     
     return render_template(
-        "admin/examinations.html", examinations = exam_list, query=query
+        "admin/examinations.html", examinations = exam_list, query=query, ExamStatus=ExamStatus
     )
     
+
 
 @admin.route("/examinations/add", methods=["GET", "POST"])
 @login_required
@@ -401,6 +402,31 @@ def add_examination():
             "max_marks", type=float
         )
 
+        exam_start_raw = request.form.get(
+            "exam_start_date", ""
+        )
+
+        exam_end_raw = request.form.get(
+            "exam_end_date", ""
+        )
+
+        exam_start_date = None
+        exam_end_date = None
+
+        try:
+            if exam_start_raw:
+                exam_start_date = datetime.strptime(
+                    exam_start_raw, "%Y-%m-%d"
+                ).date()
+
+            if exam_end_raw:
+                exam_end_date = datetime.strptime(
+                    exam_end_raw, "%Y-%m-%d"
+                ).date()
+
+        except ValueError:
+            flash("Enter valid examination dates.", "danger")
+
         exam_type = next(
             (
                 item for item in ExamType
@@ -409,23 +435,44 @@ def add_examination():
             None
         )
 
-        if not all([name, course_id, exam_type]):
-            flash("Complete all required examination fields.", "danger")
+        if not exam_start_date or not exam_end_date:
+            flash(
+                "Examination start and end dates are required.",
+                "danger"
+            )
+
+        elif exam_end_date < exam_start_date:
+            flash(
+                "Examination end date must be after or equal to start date.",
+                "danger"
+            )
+
+        elif not all([name, course_id, exam_type]):
+            flash(
+                "Complete all required examination fields.",
+                "danger"
+            )
 
         elif not Course.query.filter_by(
             id=course_id,
             is_active=True
         ).first():
-
-            flash("Please select a valid active course.", "danger")
+            flash(
+                "Please select a valid active course.",
+                "danger"
+            )
 
         elif duration is None or duration <= 0:
-
-            flash("Duration must be greater than zero.", "danger")
+            flash(
+                "Duration must be greater than zero.",
+                "danger"
+            )
 
         elif max_marks is None or max_marks <= 0:
-
-            flash("Maximum marks must be greater than zero.", "danger")
+            flash(
+                "Maximum marks must be greater than zero.",
+                "danger"
+            )
 
         else:
 
@@ -436,6 +483,8 @@ def add_examination():
                 exam_type=exam_type,
                 duration_minutes=duration,
                 max_marks=max_marks,
+                exam_start_date=exam_start_date,
+                exam_end_date=exam_end_date,
                 status=ExamStatus.DRAFT
             )
 
@@ -539,13 +588,55 @@ def edit_examination(examination_id):
         exam_types=ExamType
     )
 
+@admin.route(
+    "/examinations/<int:examination_id>/open-booking",
+    methods=["POST"]
+)
+@login_required
+@admin_required
+def open_examination_booking(examination_id):
 
+    examination = Examination.query.get_or_404(examination_id)
+
+    if examination.status not in (
+        ExamStatus.DRAFT,
+        ExamStatus.SLOT_CREATION
+    ):
+        flash("This examination cannot be opened for booking.", "warning")
+        return redirect(url_for("admin.examinations"))
+
+    if not examination.booking_start or not examination.booking_end:
+        flash("Set booking start and end dates before opening booking.", "warning")
+        return redirect(url_for("admin.examinations"))
+
+    if examination.booking_end <= examination.booking_start:
+        flash("Booking end must be after booking start.", "danger")
+        return redirect(url_for("admin.examinations"))
+
+    available_slots = Slot.query.filter_by(
+        examination_id=examination.id,
+        status=Slotstatus.AVAILABLE
+    ).count()
+
+    if available_slots == 0:
+        flash("Create at least one available slot before opening booking.", "warning")
+        return redirect(url_for("admin.examinations"))
+
+    examination.status = ExamStatus.BOOKING_OPEN
+
+    if save_changes("Student booking opened successfully."):
+        return redirect(url_for("admin.examinations"))
+
+    return redirect(url_for("admin.examinations"))
 
 @admin.route("/examinations/<int:examination_id>/delete", methods=["POST"])
 @login_required
 @admin_required
 def delete_examination(examination_id):
     examination = Examination.query.get_or_404(examination_id)
+    if Booking.query.filter_by(examination_id=examination.id).first():
+        flash("Cannot delete this examination because student bookings exists. Cancel it instead.", "warning")
+        return redirect(url_for("admin.examinations"))
     
     if Slot.query.filter_by(examination_id=examination.id).first():
         flash(
@@ -561,9 +652,42 @@ def delete_examination(examination_id):
         )
         return redirect(url_for("admin.examinations"))
     
+    Slot.query.filter_by(
+        examination_id=examination.id
+    ).delete(synchronize_session=False)
+
+    Rubric.query.filter_by(
+        examination_id=examination.id
+    ).delete(synchronize_session=False)
+
     db.session.delete(examination)
     if save_changes("Examination deleted successfully."):
         return redirect(url_for("admin.examinations"))
+    
+    return redirect(url_for("admin.examinations"))
+
+
+@admin.route("/examinations/<int:examination_id>/cancel", methods=["POST"])
+@login_required
+@admin_required
+def cancel_examination(examination_id):
+    examination = Examination.query.get_or_404(examination_id)
+
+    if examination.status == ExamStatus.COMPLETED:
+        flash("Completed examinations cannot be cancelled.", "warning")
+        return redirect(url_for("admin.examinations"))
+
+    if examination.status == ExamStatus.CANCELLED:
+        flash("Examination is already cancelled.", "info")
+        return redirect(url_for("admin.examinations"))
+
+    examination.status = ExamStatus.CANCELLED
+
+    if save_changes("Examination cancelled successfully."):
+        return redirect(url_for("admin.examinations"))
+
+    return redirect(url_for("admin.examinations"))
+
 
 @admin.route("/rubrics")
 @login_required
@@ -650,53 +774,94 @@ def add_rubric():
     )
 
   
+
 @admin.route("/rubrics/<int:rubric_id>/edit", methods=["GET", "POST"])
 @login_required
 @admin_required
 def edit_rubric(rubric_id):
+
     rubric = Rubric.query.get_or_404(rubric_id)
+
     examinations_list = Examination.query.order_by(
         Examination.name
     ).all()
 
     if request.method == "POST":
-        criterion = request.form.get("criterion", "").strip()
-        max_marks = request.form.get("max_marks", type=float)
-        examination_id = request.form.get("examination_id", type=int)
-        description = request.form.get("description", "").strip()
-        weightage = request.form.get("weightage", type=float)
-        display_order = request.form.get("display_order", type=int)
+
+        criterion = request.form.get(
+            "criterion", ""
+        ).strip()
+
+        description = request.form.get(
+            "description", ""
+        ).strip()
+
+        examination_id = request.form.get(
+            "examination_id",
+            default=rubric.examination_id,
+            type=int
+        )
+
+        max_marks = request.form.get(
+            "max_marks",
+            default=rubric.max_marks,
+            type=float
+        )
+
+        weightage = request.form.get(
+            "weightage",
+            default=rubric.weightage,
+            type=float
+        )
+
+        display_order = request.form.get(
+            "display_order",
+            default=rubric.display_order,
+            type=int
+        )
 
         if (
             not criterion
+            or not examination_id
             or max_marks is None
             or max_marks <= 0
-            or not examination_id
             or weightage is None
             or weightage <= 0
             or display_order is None
             or display_order <= 0
         ):
             flash("Enter valid rubric details.", "danger")
-        elif not Examination.query.get(examination_id):
+
+        elif not db.session.get(Examination, examination_id):
             flash("Select a valid examination.", "danger")
+
+        elif Rubric.query.filter(
+            Rubric.examination_id == examination_id,
+            Rubric.criterion.ilike(criterion),
+            Rubric.id != rubric.id
+        ).first():
+            flash(
+                "This criterion already exists for this examination.",
+                "warning"
+            )
+
         else:
+
             rubric.criterion = criterion
-            rubric.max_marks = max_marks
-            rubric.examination_id = examination_id
             rubric.description = description
+            rubric.examination_id = examination_id
+            rubric.max_marks = max_marks
             rubric.weightage = weightage
             rubric.display_order = display_order
-            
+
             if save_changes("Rubric updated successfully."):
                 return redirect(url_for("admin.rubrics"))
 
     return render_template(
         "admin/rubric_edit.html",
         rubric=rubric,
-        examinations=examinations_list,
+        examinations=examinations_list
     )
-    
 
 @admin.route("/rubrics/<int:rubric_id>/delete", methods=["POST"])
 @login_required
@@ -714,14 +879,20 @@ def delete_rubric(rubric_id):
 def slots():
     slot_list = Slot.query.order_by(Slot.start_time.desc()).all()
     
-    return render_template("admin/slots.html", slots=slot_list,)
+    return render_template("admin/slots.html", slots=slot_list, Slotstatus=Slotstatus)
+
+
+
 
 @admin.route("/slots/add", methods=["GET", "POST"])
 @login_required
 @admin_required
 def add_slot():
-    examinations_list = Examination.query.order_by(Examination.name).all()
-    
+
+    examinations_list = Examination.query.order_by(
+        Examination.name
+    ).all()
+
     approved_examiners = (
         ExaminerProfile.query
         .join(User)
@@ -733,10 +904,40 @@ def add_slot():
         .order_by(User.name)
         .all()
     )
-    
+
+    selected_exam = None
+
+    if request.method == "GET":
+
+        examination_id = request.args.get(
+            "examination_id", type=int
+        )
+
+        if examination_id:
+            selected_exam = db.session.get(
+                Examination, examination_id
+            )
+
+            if not selected_exam:
+                flash("Invalid examination selected.", "danger")
+
+            elif not selected_exam.exam_start_date or not selected_exam.exam_end_date:
+                flash(
+                    "Set examination start and end dates first.",
+                    "warning"
+                )
+                selected_exam = None
+
     if request.method == "POST":
-        examination_id = request.form.get("examination_id", type=int)
-        examiner_id = request.form.get("examiner_id", type=int)
+
+        examination_id = request.form.get(
+            "examination_id", type=int
+        )
+
+        examiner_id = request.form.get(
+            "examiner_id", type=int
+        )
+
         start_time = parse_datetime(
             request.form.get("start_time", "")
         )
@@ -745,18 +946,61 @@ def add_slot():
             request.form.get("end_time", "")
         )
 
+        capacity = request.form.get(
+            "capacity", type=int
+        )
+
+        examination = db.session.get(
+            Examination, examination_id
+        ) if examination_id else None
+
         if not all([
             examination_id,
             examiner_id,
             start_time,
             end_time,
+            capacity
         ]):
-            flash("Complete all slot fields with valid values.", "danger")
-        elif end_time <= start_time:
-            flash("End time must be after start time.", "danger")
-        elif not Examination.query.get(examination_id):
+            flash(
+                "Complete all slot fields with valid values.",
+                "danger"
+            )
+
+        elif not examination:
             flash("Select a valid examination.", "danger")
+
+        elif not examination.exam_start_date or not examination.exam_end_date:
+            flash(
+                "Set examination start and end dates first.",
+                "warning"
+            )
+
+        elif end_time <= start_time:
+            flash(
+                "End time must be after start time.",
+                "danger"
+            )
+
+        elif start_time.date() < examination.exam_start_date:
+            flash(
+                "Slot cannot start before the examination start date.",
+                "danger"
+            )
+
+        elif end_time.date() > examination.exam_end_date:
+            flash(
+                "Slot cannot end after the examination end date.",
+                "danger"
+            )
+
+        elif capacity <= 0:
+            flash(
+                "Slot capacity must be greater than zero.",
+                "danger"
+            )
+
         else:
+
             examiner = (
                 ExaminerProfile.query
                 .join(User)
@@ -771,25 +1015,36 @@ def add_slot():
             )
 
             if not examiner:
-                flash("Select an approved, active examiner.", "danger")
+
+                flash(
+                    "Select an approved, active examiner.",
+                    "danger"
+                )
+
             else:
+
                 slot = Slot(
                     examination_id=examination_id,
                     examiner_id=examiner_id,
                     start_time=start_time,
                     end_time=end_time,
-                    capacity=request.form.get("capacity", default=1, type=int),
+                    capacity=capacity,
                     status=Slotstatus.AVAILABLE
                 )
+
                 db.session.add(slot)
+
                 if save_changes("Slot added successfully."):
                     return redirect(url_for("admin.slots"))
+
+        selected_exam = examination
 
     return render_template(
         "admin/slot_add.html",
         slot=None,
         examinations=examinations_list,
         examiners=approved_examiners,
+        selected_exam=selected_exam
     )
 
 
@@ -806,6 +1061,29 @@ def delete_slot(slot_id):
     db.session.delete(slot)
     save_changes("Slot deleted successfully.")
     return redirect(url_for("admin.slots"))       
+
+
+@admin.route("/slots/<int:slot_id>/cancel", methods=["POST"])
+@login_required
+@admin_required
+def cancel_slot(slot_id):
+
+    slot = Slot.query.get_or_404(slot_id)
+
+    if slot.status == Slotstatus.COMPLETED:
+        flash("A completed slot cannot be cancelled.", "warning")
+        return redirect(url_for("admin.slots"))
+
+    if slot.status == Slotstatus.CANCELLED:
+        flash("This slot is already cancelled.", "info")
+        return redirect(url_for("admin.slots"))
+
+    slot.status = Slotstatus.CANCELLED
+
+    if save_changes("Slot cancelled successfully. Booking history has been preserved."):
+        return redirect(url_for("admin.slots"))
+
+    return redirect(url_for("admin.slots"))
 
 
 @admin.route("/bookings")
@@ -831,6 +1109,7 @@ def bookings():
         bookings=booking_list,
         available_slots=available_slots,
         approved_examiners=approved_examiners,
+        BookingStatus=BookingStatus
     )
 
 @admin.route(
@@ -867,6 +1146,30 @@ def reschedule_booking(booking_id):
     booking.slot_id = new_slot.id
     save_changes("Booking rescheduled successfully.")
     return redirect(url_for("admin.bookings"))
+
+
+@admin.route("/bookings/<int:booking_id>/cancel", methods=["POST"])
+@login_required
+@admin_required
+def cancel_booking(booking_id):
+
+    booking = Booking.query.get_or_404(booking_id)
+
+    if booking.status == BookingStatus.CANCELLED:
+        flash("This booking is already cancelled.", "info")
+        return redirect(url_for("admin.bookings"))
+
+    if booking.status == BookingStatus.PUBLISHED:
+        flash("A published booking cannot be cancelled.", "warning")
+        return redirect(url_for("admin.bookings"))
+
+    booking.status = BookingStatus.CANCELLED
+
+    if save_changes("Booking cancelled successfully."):
+        return redirect(url_for("admin.bookings"))
+
+    return redirect(url_for("admin.bookings"))
+
 
 @admin.route(
     "/bookings/<int:booking_id>/reassign",

@@ -217,11 +217,15 @@ def slots(exam_id):
     exam = db.session.get(Examination, exam_id)
     if not exam:
         abort(404)
-    available_slots = Slot.query.filter_by(
-        examination_id=exam.id,
-        status=Slotstatus.AVAILABLE
+    
+    now = datetime.now()
+    
+    available_slots = Slot.query.filter(
+        Slot.examination_id == exam.id,
+        Slot.status == Slotstatus.AVAILABLE,
+        Slot.start_time > datetime.now()
     ).order_by(Slot.start_time).all()
-
+    
     existing_booking = active_booking(profile.id, exam.id)
 
     return render_template(
@@ -248,6 +252,9 @@ def book_slot(slot_id):
         if not booking_is_open(exam):
             raise ValueError("Examination booking is closed.")
 
+        if slot.start_time <= datetime.now():
+            raise ValueError("You cannot book a slot that has already started.")
+        
         if slot.status != Slotstatus.AVAILABLE:
             raise ValueError("This slot is not available.")
 
@@ -326,7 +333,8 @@ def bookings():
     return render_template(
         "student/bookings.html",
         bookings=bookings,
-        now=datetime.now()
+        now=datetime.now(),
+        BookingStatus=BookingStatus
     )
 
 @student.route("/cancel/<int:booking_id>", methods=["POST"])
@@ -346,6 +354,9 @@ def cancel_booking(booking_id):
         if booking.status != BookingStatus.SUBMITTED:
             raise ValueError("This booking cannot be cancelled.")
         exam = booking.examination
+
+        if booking.slot.start_time <= datetime.now():
+            raise ValueError("This examination slot has already started.")
 
         if not exam.booking_end or datetime.now() > exam.booking_end:
             raise ValueError("Cancellation deadline has passed.")

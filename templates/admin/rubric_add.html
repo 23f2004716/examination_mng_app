@@ -19,7 +19,7 @@
                         <option value="">Select Examination</option>
                         {% for exam in examinations %}
                         <option value="{{ exam.id }}">
-                            {{ exam.title }}
+                            {{ exam.name }}
                         </option>
                         {% endfor %}
                     </select>
@@ -37,6 +37,22 @@
                     <input type="number" name="max_marks"
                            class="form-control" min="0.01"
                            step="0.01" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Description</label>
+                    <textarea name="description"
+                            class="form-control"
+                            rows="3"
+                            placeholder="Describe the evaluation criterion"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Weightage</label>
+                    <input type="number" name="weightage"
+                        class="form-control"
+                        min="0.01"
+                        step="0.01"
+                        value="1.0"
+                        required>
                 </div>
 
                 <button type="submit" class="btn btn-primary">

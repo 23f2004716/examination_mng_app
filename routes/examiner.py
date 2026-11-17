@@ -57,17 +57,24 @@ def slot_creation_is_open(examination):
     )
 
 
+
 def can_modify_slot(slot):
+
     examination = slot.examination
-    if not slot_creation_is_open(examination):
+    now = datetime.now()
+    if not examination.booking_start:
         return False
-    if examination.booking_start and datetime.now() >= examination.booking_start:
+    if now >= examination.booking_start:
         return False
     if Booking.query.filter_by(slot_id=slot.id).first():
         return False
     if slot.status != Slotstatus.AVAILABLE:
         return False
+    if slot.start_time <= now:
+        return False
+
     return True
+
 
 
 def has_overlapping_slot(

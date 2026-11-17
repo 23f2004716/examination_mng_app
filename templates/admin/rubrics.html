@@ -8,10 +8,20 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold">Examination Rubrics</h2>
-        <a href="{{ url_for('admin.add_rubric') }}"
-           class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> Add Rubric
-        </a>
+        <div class="d-flex gap-2">
+
+            <a href="{{ url_for('admin.admin_dashboard') }}"
+            class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+
+            <a href="{{ url_for('admin.add_rubric') }}"
+            class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add Rubric
+            </a>
+            
+        </div>
+
     </div>
 
     <div class="card border-0 shadow-sm">

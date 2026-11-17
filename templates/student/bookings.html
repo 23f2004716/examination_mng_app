@@ -43,14 +43,22 @@
                         </td>
 
                         <td>
-                            {% if booking.status.value == 'submitted' and booking.slot.start_time > now %}
-                            <form method="POST"
-                                  action="{{ url_for('student.cancel_booking', booking_id=booking.id) }}"
-                                  onsubmit="return confirm('Cancel this booking?');">
-                                <button class="btn btn-sm btn-danger" type="submit">
-                                    Cancel
-                                </button>
-                            </form>
+                            {% if booking.status == BookingStatus.SUBMITTED
+                                    and booking.slot.start_time > now
+                                    and booking.examination.booking_end
+                                    and booking.examination.booking_end >= now
+                                    and not booking.evaluation %}
+
+                                <form method="POST"
+                                    action="{{ url_for('student.cancel_booking', booking_id=booking.id) }}"
+                                    onsubmit="return confirm('Are you sure you want to cancel this booking?');">
+
+                                    <button class="btn btn-sm btn-danger" type="submit">
+                                        Cancel
+                                    </button>
+
+                                </form>
+
                             {% else %}
                                 <span class="text-muted">-</span>
                             {% endif %}

@@ -8,10 +8,20 @@
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold">Examination Slots</h2>
-        <a href="{{ url_for('admin.add_slot') }}"
-           class="btn btn-primary">
-            <i class="bi bi-plus-circle"></i> Create Slot
-        </a>
+        <div class="d-flex gap-2">
+
+            <a href="{{ url_for('admin.admin_dashboard') }}"
+                class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Dashboard
+            </a>
+
+            <a href="{{ url_for('admin.add_slot') }}"
+                class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Create Slot
+            </a>
+
+        </div>
+        
     </div>
 
     <div class="card border-0 shadow-sm">
@@ -31,8 +41,10 @@
                     {% for slot in slots %}
                     <tr>
                         <td>{{ slot.id }}</td>
-                        <td>{{ slot.examination.title if slot.examination else '-' }}</td>
-                        <td>{{ slot.examiner.name if slot.examiner else '-' }}</td>
+                        <td>{{ slot.examination.name if slot.examination else '-' }}</td>
+                        <td>
+                            {{ slot.examiner.user.name if slot.examiner and slot.examiner.user else "Not Assigned" }}
+                        </td>
                         <td>{{ slot.start_time.strftime('%d-%m-%Y %I:%M %p') }}</td>
                         <td>{{ slot.end_time.strftime('%d-%m-%Y %I:%M %p') }}</td>
                         <td class="text-end">
@@ -43,6 +55,20 @@
                                     Delete
                                 </button>
                             </form>
+                        </td>
+                        <td class="text-end">
+                            {% if slot.status != Slotstatus.CANCELLED
+                                and slot.status != Slotstatus.COMPLETED %}
+                                <form method="POST"
+                                    action="{{ url_for('admin.cancel_slot', slot_id=slot.id) }}"
+                                    class="d-inline">
+
+                                    <button type="submit"
+                                            class="btn btn-warning btn-sm">
+                                        Cancel
+                                    </button>
+                                </form>
+                            {% endif %}
                         </td>
                     </tr>
                     {% else %}
