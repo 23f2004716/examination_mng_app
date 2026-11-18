@@ -500,8 +500,6 @@ def add_examination():
         exam_types=ExamType
     )
 
-    
-
 
 @admin.route("/examinations/<int:examination_id>/edit", methods=["GET", "POST"])
 @login_required
@@ -515,16 +513,27 @@ def edit_examination(examination_id):
     if request.method == "POST":
 
         name = request.form.get("name", "").strip()
-
         course_id = request.form.get("course_id", type=int)
-
         description = request.form.get("description", "").strip()
-
         exam_type_value = request.form.get("exam_type", "")
-
         duration = request.form.get("duration_minutes", type=int)
-
         max_marks = request.form.get("max_marks", type=float)
+
+        exam_start_raw = request.form.get("exam_start_date", "").strip()
+        exam_end_raw = request.form.get("exam_end_date", "").strip()
+
+        try:
+            exam_start_date = (
+                datetime.strptime(exam_start_raw, "%Y-%m-%d").date()
+                if exam_start_raw else None
+            )
+            exam_end_date = (
+                datetime.strptime(exam_end_raw, "%Y-%m-%d").date()
+                if exam_end_raw else None
+            )
+        except ValueError:
+            exam_start_date = None
+            exam_end_date = None
 
         booking_start_raw = request.form.get("booking_start", "").strip()
         booking_end_raw = request.form.get("booking_end", "").strip()
@@ -533,10 +542,7 @@ def edit_examination(examination_id):
         booking_end = parse_datetime(booking_end_raw) if booking_end_raw else None
 
         exam_type = next(
-            (
-                item for item in ExamType
-                if item.value == exam_type_value
-            ),
+            (item for item in ExamType if item.value == exam_type_value),
             None
         )
 
@@ -544,8 +550,7 @@ def edit_examination(examination_id):
             flash("Complete all required fields.", "danger")
 
         elif not Course.query.filter_by(
-            id=course_id,
-            is_active=True
+            id=course_id, is_active=True
         ).first():
             flash("Select a valid active course.", "danger")
 
@@ -554,6 +559,12 @@ def edit_examination(examination_id):
 
         elif max_marks is None or max_marks <= 0:
             flash("Invalid maximum marks.", "danger")
+
+        elif not exam_start_date or not exam_end_date:
+            flash("Enter both examination start and end dates.", "danger")
+
+        elif exam_end_date < exam_start_date:
+            flash("Examination end date must be after or equal to start date.", "danger")
 
         elif (booking_start_raw and not booking_start) or (
             booking_end_raw and not booking_end
@@ -567,13 +578,15 @@ def edit_examination(examination_id):
             flash("Booking end must be after booking start.", "danger")
 
         else:
-
             examination.name = name
             examination.course_id = course_id
             examination.description = description
             examination.exam_type = exam_type
             examination.duration_minutes = duration
             examination.max_marks = max_marks
+
+            examination.exam_start_date = exam_start_date
+            examination.exam_end_date = exam_end_date
 
             examination.booking_start = booking_start
             examination.booking_end = booking_end
@@ -587,6 +600,7 @@ def edit_examination(examination_id):
         courses=course_list,
         exam_types=ExamType
     )
+
 
 @admin.route(
     "/examinations/<int:examination_id>/open-booking",

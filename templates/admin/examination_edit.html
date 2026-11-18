@@ -68,6 +68,39 @@
                            value="{{ examination.max_marks }}">
                 </div>
 
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <h5 class="mb-0">Examination Dates</h5>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Examination Start Date</label>
+                                <input
+                                    type="date"
+                                    name="exam_start_date"
+                                    class="form-control"
+                                    value="{{ examination.exam_start_date.strftime('%Y-%m-%d') if examination.exam_start_date else '' }}"
+                                    required
+                                >
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Examination End Date</label>
+                                <input
+                                    type="date"
+                                    name="exam_end_date"
+                                    class="form-control"
+                                    value="{{ examination.exam_end_date.strftime('%Y-%m-%d') if examination.exam_end_date else '' }}"
+                                    required
+                                >
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
                 <hr>
 
                 <h5 class="mb-3">Booking Timeline</h5>

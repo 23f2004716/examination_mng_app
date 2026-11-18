@@ -42,13 +42,16 @@ def active_booking(student_id, exam_id):
     
 def booking_is_open(exam):
     now = datetime.now()
-    
-    return (
-        exam.status == ExamStatus.BOOKING_OPEN
-        and exam.booking_start is not None
-        and exam.booking_end is not None
-        and exam.booking_start <= now <= exam.booking_end
-    )
+    if exam.status != ExamStatus.BOOKING_OPEN:
+        return False
+    if not exam.booking_start or not exam.booking_end:
+        return False
+    if now < exam.booking_start:
+        return False
+    if now > exam.booking_end:
+        return False
+
+    return True
     
 @student.route('/dashboard')
 @login_required
@@ -223,8 +226,9 @@ def slots(exam_id):
     available_slots = Slot.query.filter(
         Slot.examination_id == exam.id,
         Slot.status == Slotstatus.AVAILABLE,
-        Slot.start_time > datetime.now()
-    ).order_by(Slot.start_time).all()
+        Slot.start_time > now,
+        Slot.capacity > 0
+    ).order_by(Slot.start_time.asc()).all()
     
     existing_booking = active_booking(profile.id, exam.id)
 
